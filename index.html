@@ -2,259 +2,494 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>BONYABADI Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BONYABADI CHAT</title>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: rgba(17, 24, 39, 0.88);
-      --card: #0f172a;
-      --border: rgba(148, 163, 184, 0.18);
-      --accent: #38bdf8;
-      --accent-2: #6366f1;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --danger: #f87171;
-      --ok: #34d399;
+      --bg: #0b1020;
+      --panel: #121930;
+      --panel-2: #192342;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #6366f1;
+      --mine: #3730a3;
+      --other: #1e293b;
+      --border: rgba(255,255,255,0.08);
     }
-    * { box-sizing: border-box; font-family: Vazirmatn, Tahoma, system-ui, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      min-height: 100dvh;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.18), transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.2), transparent 45%),
-        var(--bg);
+      min-height: 100vh;
+      background: var(--bg);
       color: var(--text);
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
       padding: 12px;
     }
-    .shell {
+    .app {
       width: 100%;
-      max-width: 500px;
-      height: 92dvh;
-      max-height: 820px;
+      max-width: 560px;
+      height: 92vh;
       background: var(--panel);
-      backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border-radius: 18px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    .topbar {
-      padding: 16px 18px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.18));
+    .login-box {
+      margin: auto;
+      width: 100%;
+      max-width: 380px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .login-box h2 { margin: 0 0 6px; text-align: center; }
+    input, button {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      font-size: 15px;
+    }
+    input {
+      background: var(--panel-2);
+      color: var(--text);
+      outline: none;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .header {
+      padding: 14px 16px;
+      background: var(--panel-2);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
-    .brand { display: flex; flex-direction: column; }
-    .brand strong { font-size: 16px; letter-spacing: 0.3px; }
-    .brand span { font-size: 12px; color: var(--muted); }
-    .pill {
+    .header-meta { display: flex; flex-direction: column; gap: 3px; }
+    .header-title { font-weight: 700; font-size: 16px; }
+    .header-sub { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sm {
+      padding: 7px 10px;
       font-size: 12px;
-      padding: 6px 10px;
+      background: rgba(255,255,255,0.09);
+    }
+    .members-drawer {
+      background: #0f162b;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+    .members-search {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+    .members-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .member-chip {
+      font-size: 12px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--border);
-      color: var(--ok);
-      white-space: nowrap;
+      background: rgba(255,255,255,0.07);
+      color: #e2e8f0;
     }
-    .view {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 18px;
-      gap: 12px;
-      min-height: 0;
+    .member-chip.online::before {
+      content: "• ";
+      color: #4ade80;
     }
-    .hidden { display: none !important; }
-    .auth-card {
-      margin: auto 0;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .auth-card h2 { margin: 0 0 4px; font-size: 20px; }
-    .auth-card p { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
-    input {
-      width: 100%;
-      padding: 13px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-    input:focus { border-color: var(--accent); }
-    button {
-      padding: 13px 16px;
-      border-radius: 14px;
-      border: 0;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    button:active { transform: scale(0.98); }
     .messages {
       flex: 1;
       overflow-y: auto;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding-left: 2px;
     }
     .msg {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 11px 13px;
-      max-width: 88%;
-      align-self: flex-start;
+      max-width: 78%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      line-height: 1.5;
+      word-break: break-word;
     }
     .msg.mine {
-      align-self: flex-end;
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.35);
+      align-self: flex-start;
+      background: var(--mine);
+      border-bottom-right-radius: 4px;
     }
-    .meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .composer { display: flex; gap: 8px; }
+    .msg.other {
+      align-self: flex-end;
+      background: var(--other);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.system {
+      align-self: center;
+      max-width: 92%;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .sender {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    .composer {
+      padding: 12px;
+      background: var(--panel-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
     .composer input { flex: 1; }
-    .status { font-size: 12px; color: var(--danger); min-height: 18px; }
+    .error { color: #f87171; font-size: 13px; min-height: 18px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <div class="topbar">
-      <div class="brand">
-        <strong>BONYABADI</strong>
-        <span>اتاق Bonyabadia • Firestore زنده</span>
-      </div>
-      <div class="pill" id="connPill">آماده</div>
+  <div class="app">
+    <div id="loginView" class="login-box">
+      <h2>ورود به چت‌روم</h2>
+      <input id="passInput" type="password" placeholder="رمز ورود" />
+      <input id="nameInput" type="text" placeholder="اسم خودت (مثلاً محمدجواد یا بنیاباد)" maxlength="24" />
+      <button id="loginBtn">ورود</button>
+      <div id="loginError" class="error"></div>
     </div>
 
-    <div class="view" id="authView">
-      <div class="auth-card">
-        <h2>ورود به چت‌روم</h2>
-        <p>نام کاربری و رمز ورود خود را وارد کنید.</p>
-        <input id="userInput" value="Bonyabad" placeholder="نام کاربری" />
-        <input id="passInput" type="password" placeholder="رمز ورود (مثلاً 1387m1387)" />
-        <button id="loginBtn" type="button">ورود</button>
-        <div class="status" id="authStatus"></div>
+    <div id="chatView" class="hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div class="header">
+        <div class="header-meta">
+          <div class="header-title">BONYABADI</div>
+          <div id="statusText" class="header-sub">اتاق Bonyabadia • اعضا: 0 / 500</div>
+        </div>
+        <div class="header-actions">
+          <button id="membersBtn" class="btn-sm">لیست اعضا</button>
+          <button id="renameBtn" class="btn-sm">تغییر اسم</button>
+          <button id="logoutBtn" class="btn-sm">خروج</button>
+        </div>
       </div>
-    </div>
 
-    <div class="view hidden" id="chatView">
-      <div class="messages" id="msgList"></div>
-      <div class="status" id="chatStatus"></div>
-      <div class="composer">
-        <input id="msgInput" placeholder="پیام خود را بنویسید..." />
-        <button id="sendBtn" type="button">ارسال</button>
+      <div id="membersDrawer" class="members-drawer hidden">
+        <input id="memberSearch" class="members-search" type="text" placeholder="جستجو در بین اعضا..." />
+        <div id="membersList" class="members-list"></div>
       </div>
+
+      <div id="messages" class="messages"></div>
+
+      <form id="sendForm" class="composer">
+        <input id="msgInput" type="text" placeholder="پیام خود را بنویسید..." autocomplete="off" />
+        <button type="submit">ارسال</button>
+      </form>
     </div>
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      getFirestore, collection, doc, setDoc, addDoc, query, orderBy, limit,
+      onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAYOan4Khfb4piXZ6UyRdPVkTopFaauax0",
-      authDomain: "bonyabadi-d8403.firebaseapp.com",
-      projectId: "bonyabadi-d8403",
-      storageBucket: "bonyabadi-d8403.firebasestorage.app",
-      messagingSenderId: "36281085712",
-      appId: "1:36281085712:web:0d3e25a3b612f52d697f95",
-      measurementId: "G-S9TVKVK6R1"
+      projectId: "bonyabadi-d8403"
     };
+
+    const ACCESS_CODE = "1387m1387";
+    const MAX_MEMBERS = 500;
+    const ONLINE_WINDOW_MS = 2 * 60 * 1000; // تا ۲ دقیقه بعد از آخرین فعالیت، آنلاین حساب می‌شود
+    const HEARTBEAT_MS = 120 * 1000; // هر ۲ دقیقه یک‌بار برای کاهش مصرف نوشتن در ۵۰۰ عضو
+
+    const STORAGE_AUTH = "bonyabadi_auth_ok";
+    const STORAGE_NAME = "bonyabadi_display_name";
+    const STORAGE_UID = "bonyabadi_device_id";
+    const STORAGE_JOINED_SESSION = "bonyabadi_joined_session";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const messagesRef = collection(db, "rooms", "Bonyabadia", "messages");
 
-    const authView = document.getElementById("authView");
+    const loginView = document.getElementById("loginView");
     const chatView = document.getElementById("chatView");
-    const userInput = document.getElementById("userInput");
     const passInput = document.getElementById("passInput");
+    const nameInput = document.getElementById("nameInput");
     const loginBtn = document.getElementById("loginBtn");
-    const authStatus = document.getElementById("authStatus");
-    const chatStatus = document.getElementById("chatStatus");
-    const connPill = document.getElementById("connPill");
-    const msgList = document.getElementById("msgList");
+    const loginError = document.getElementById("loginError");
+    const statusText = document.getElementById("statusText");
+    const membersBtn = document.getElementById("membersBtn");
+    const membersDrawer = document.getElementById("membersDrawer");
+    const memberSearch = document.getElementById("memberSearch");
+    const membersListEl = document.getElementById("membersList");
+    const renameBtn = document.getElementById("renameBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const messagesEl = document.getElementById("messages");
+    const sendForm = document.getElementById("sendForm");
     const msgInput = document.getElementById("msgInput");
-    const sendBtn = document.getElementById("sendBtn");
 
-    let currentUser = "";
-    let unsubscribe = null;
-
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    let deviceId = localStorage.getItem(STORAGE_UID);
+    if (!deviceId) {
+      deviceId = "dev_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem(STORAGE_UID, deviceId);
     }
 
-    function enterRoom() {
-      const u = userInput.value.trim();
-      const p = passInput.value.trim();
-      if (!u || !p) {
-        authStatus.textContent = "نام کاربری و رمز را وارد کنید.";
+    const messagesRef = collection(db, "rooms", "Bonyabadia", "messages");
+    const membersRef = collection(db, "rooms", "Bonyabadia", "members");
+
+    let totalMembersCount = 0;
+    let onlineMembersCount = 0;
+    let cachedMembers = [];
+    let heartbeatTimer = null;
+
+    function getDisplayName() {
+      return (localStorage.getItem(STORAGE_NAME) || "").trim() || "مهمان";
+    }
+
+    function updateHeader() {
+      statusText.textContent =
+        `شما: ${getDisplayName()} • ${totalMembersCount}/${MAX_MEMBERS} عضو (${onlineMembersCount} آنلاین)`;
+    }
+
+    function renderMembersDrawer() {
+      const term = (memberSearch.value || "").trim().toLowerCase();
+      const filtered = term
+        ? cachedMembers.filter((m) => m.name.toLowerCase().includes(term))
+        : cachedMembers;
+
+      membersListEl.innerHTML = "";
+      if (filtered.length === 0) {
+        const empty = document.createElement("span");
+        empty.className = "member-chip";
+        empty.textContent = "عضوی پیدا نشد";
+        membersListEl.appendChild(empty);
         return;
       }
-      currentUser = u;
-      authStatus.textContent = "";
-      connPill.textContent = u;
-      authView.classList.add("hidden");
-      chatView.classList.remove("hidden");
 
-      if (unsubscribe) unsubscribe();
-      const q = query(messagesRef, orderBy("createdAt", "asc"));
-      unsubscribe = onSnapshot(q, (snap) => {
-        msgList.innerHTML = "";
-        snap.forEach((doc) => {
-          const d = doc.data();
-          const el = document.createElement("div");
-          el.className = "msg" + (d.sender === currentUser ? " mine" : "");
-          el.innerHTML = `<div class="meta">${esc(d.sender || "کاربر")}</div><div>${esc(d.text || "")}</div>`;
-          msgList.appendChild(el);
-        });
-        msgList.scrollTop = msgList.scrollHeight;
-        chatStatus.textContent = "";
-      }, (err) => {
-        chatStatus.textContent = "خطای Firestore: " + err.message;
+      const frag = document.createDocumentFragment();
+      filtered.forEach((m) => {
+        const chip = document.createElement("span");
+        chip.className = `member-chip ${m.isOnline ? "online" : ""}`;
+        chip.textContent = m.name;
+        frag.appendChild(chip);
+      });
+      membersListEl.appendChild(frag);
+    }
+
+    async function upsertMemberPresence(online = true) {
+      if (localStorage.getItem(STORAGE_AUTH) !== "1") return;
+      const memberDoc = doc(membersRef, deviceId);
+      await setDoc(memberDoc, {
+        name: getDisplayName(),
+        online,
+        lastSeenMs: Date.now(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
+    function startPresenceLoop() {
+      stopPresenceLoop();
+      upsertMemberPresence(true).catch(() => {});
+      heartbeatTimer = setInterval(() => {
+        if (document.visibilityState === "visible") {
+          upsertMemberPresence(true).catch(() => {});
+        }
+      }, HEARTBEAT_MS);
+    }
+
+    function stopPresenceLoop() {
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
+    }
+
+    async function sendSystemNotice(text) {
+      await addDoc(messagesRef, {
+        type: "system",
+        text,
+        sender: "سیستم",
+        senderId: "system",
+        createdAt: serverTimestamp()
       });
     }
 
-    async function sendMsg() {
-      const text = msgInput.value.trim();
-      if (!text || !currentUser) return;
-      msgInput.value = "";
-      try {
-        await addDoc(messagesRef, {
-          sender: currentUser,
-          text,
-          createdAt: serverTimestamp()
-        });
-      } catch (err) {
-        chatStatus.textContent = "ارسال انجام نشد: " + err.message;
-      }
+    function showChat() {
+      loginView.classList.add("hidden");
+      chatView.classList.remove("hidden");
+      updateHeader();
+      startPresenceLoop();
     }
 
-    loginBtn.addEventListener("click", enterRoom);
-    sendBtn.addEventListener("click", sendMsg);
-    msgInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendMsg();
+    function showLogin() {
+      stopPresenceLoop();
+      chatView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      nameInput.value = localStorage.getItem(STORAGE_NAME) || "";
+    }
+
+    membersBtn.addEventListener("click", () => {
+      membersDrawer.classList.toggle("hidden");
+      if (!membersDrawer.classList.contains("hidden")) {
+        renderMembersDrawer();
+      }
     });
+
+    memberSearch.addEventListener("input", renderMembersDrawer);
+
+    loginBtn.addEventListener("click", async () => {
+      const pass = passInput.value.trim();
+      const name = nameInput.value.trim().slice(0, 24);
+      if (pass !== ACCESS_CODE) {
+        loginError.textContent = "رمز ورود اشتباه است.";
+        return;
+      }
+      if (!name) {
+        loginError.textContent = "لطفاً اسم خودت را وارد کن.";
+        return;
+      }
+      loginError.textContent = "";
+      localStorage.setItem(STORAGE_AUTH, "1");
+      localStorage.setItem(STORAGE_NAME, name);
+      showChat();
+
+      if (!sessionStorage.getItem(STORAGE_JOINED_SESSION)) {
+        sessionStorage.setItem(STORAGE_JOINED_SESSION, "1");
+        await sendSystemNotice(`${name} وارد چت‌روم شد`);
+      }
+    });
+
+    renameBtn.addEventListener("click", async () => {
+      const oldName = getDisplayName();
+      const nextName = prompt("اسم جدید خود را وارد کنید:", oldName);
+      if (nextName && nextName.trim()) {
+        const clean = nextName.trim().slice(0, 24);
+        localStorage.setItem(STORAGE_NAME, clean);
+        updateHeader();
+        await upsertMemberPresence(true);
+        if (clean !== oldName) {
+          await sendSystemNotice(`${oldName} اسمش را به ${clean} تغییر داد`);
+        }
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await upsertMemberPresence(false).catch(() => {});
+      localStorage.removeItem(STORAGE_AUTH);
+      sessionStorage.removeItem(STORAGE_JOINED_SESSION);
+      showLogin();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (localStorage.getItem(STORAGE_AUTH) === "1") {
+        upsertMemberPresence(false).catch(() => {});
+      }
+    });
+
+    // شنیدن زنده اعضای اتاق تا سقف ۵۰۰ نفر
+    const membersQuery = query(membersRef, limit(MAX_MEMBERS));
+    onSnapshot(membersQuery, (snapshot) => {
+      const now = Date.now();
+      const list = [];
+      let online = 0;
+
+      snapshot.forEach((d) => {
+        const data = d.data();
+        const isOnline = Boolean(data.online) && (now - (data.lastSeenMs || 0) < ONLINE_WINDOW_MS);
+        if (isOnline) online += 1;
+        list.push({
+          id: d.id,
+          name: data.name || "کاربر",
+          isOnline
+        });
+      });
+
+      totalMembersCount = list.length;
+      onlineMembersCount = online;
+      updateHeader();
+
+      list.sort((a, b) => Number(b.isOnline) - Number(a.isOnline) || a.name.localeCompare(b.name, "fa"));
+      cachedMembers = list;
+      if (!membersDrawer.classList.contains("hidden")) {
+        renderMembersDrawer();
+      }
+    });
+
+    const q = query(messagesRef, orderBy("createdAt", "asc"));
+
+    onSnapshot(q, (snapshot) => {
+      messagesEl.innerHTML = "";
+      const frag = document.createDocumentFragment();
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const wrap = document.createElement("div");
+
+        if (data.type === "system") {
+          wrap.className = "msg system";
+          wrap.textContent = data.text || "";
+          frag.appendChild(wrap);
+          return;
+        }
+
+        const isMine = data.senderId === deviceId;
+        wrap.className = `msg ${isMine ? "mine" : "other"}`;
+
+        const sender = document.createElement("div");
+        sender.className = "sender";
+        sender.textContent = data.sender || "Bonyabad";
+
+        const text = document.createElement("div");
+        text.textContent = data.text || "";
+
+        wrap.appendChild(sender);
+        wrap.appendChild(text);
+        frag.appendChild(wrap);
+      });
+      messagesEl.appendChild(frag);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+
+    sendForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+      msgInput.value = "";
+
+      await addDoc(messagesRef, {
+        text,
+        sender: getDisplayName(),
+        senderId: deviceId,
+        createdAt: serverTimestamp()
+      });
+      upsertMemberPresence(true).catch(() => {});
+    });
+
+    if (localStorage.getItem(STORAGE_AUTH) === "1" && localStorage.getItem(STORAGE_NAME)) {
+      showChat();
+      if (!sessionStorage.getItem(STORAGE_JOINED_SESSION)) {
+        sessionStorage.setItem(STORAGE_JOINED_SESSION, "1");
+        sendSystemNotice(`${getDisplayName()} وارد چت‌روم شد`).catch(() => {});
+      }
+    } else {
+      showLogin();
+    }
   </script>
 </body>
 </html>
