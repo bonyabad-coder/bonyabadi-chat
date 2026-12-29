@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BONYABADI CHAT</title>
   <link rel="manifest" href="./manifest.json" />
-<meta name="theme-color" content="#192342" />
-<link rel="apple-touch-icon" href="./IMG_20261229_045310_603.jpg" />
+  <meta name="theme-color" content="#192342" />
+  <link rel="apple-touch-icon" href="./IMG_20261229_045310_603.jpg" />
   <style>
     :root {
       --bg: #0b1020;
@@ -220,8 +220,8 @@
 
     const ACCESS_CODE = "1387m1387";
     const MAX_MEMBERS = 500;
-    const ONLINE_WINDOW_MS = 2 * 60 * 1000; // تا ۲ دقیقه بعد از آخرین فعالیت، آنلاین حساب می‌شود
-    const HEARTBEAT_MS = 120 * 1000; // هر ۲ دقیقه یک‌بار برای کاهش مصرف نوشتن در ۵۰۰ عضو
+    const ONLINE_WINDOW_MS = 2 * 60 * 1000;
+    const HEARTBEAT_MS = 120 * 1000;
 
     const STORAGE_AUTH = "bonyabadi_auth_ok";
     const STORAGE_NAME = "bonyabadi_display_name";
@@ -375,7 +375,7 @@
 
       if (!sessionStorage.getItem(STORAGE_JOINED_SESSION)) {
         sessionStorage.setItem(STORAGE_JOINED_SESSION, "1");
-        await sendSystemNotice(`${name} وارد چت‌روم شد`);
+        await sendSystemNotice(`${name} وارد چت‌روم شد`).catch(() => {});
       }
     });
 
@@ -386,9 +386,9 @@
         const clean = nextName.trim().slice(0, 24);
         localStorage.setItem(STORAGE_NAME, clean);
         updateHeader();
-        await upsertMemberPresence(true);
+        await upsertMemberPresence(true).catch(() => {});
         if (clean !== oldName) {
-          await sendSystemNotice(`${oldName} اسمش را به ${clean} تغییر داد`);
+          await sendSystemNotice(`${oldName} اسمش را به ${clean} تغییر داد`).catch(() => {});
         }
       }
     });
@@ -406,7 +406,6 @@
       }
     });
 
-    // شنیدن زنده اعضای اتاق تا سقف ۵۰۰ نفر
     const membersQuery = query(membersRef, limit(MAX_MEMBERS));
     onSnapshot(membersQuery, (snapshot) => {
       const now = Date.now();
@@ -433,6 +432,8 @@
       if (!membersDrawer.classList.contains("hidden")) {
         renderMembersDrawer();
       }
+    }, (err) => {
+      console.error("MEM_ERR", err);
     });
 
     const q = query(messagesRef, orderBy("createdAt", "asc"));
@@ -468,28 +469,28 @@
       messagesEl.appendChild(frag);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }, (err) => {
-  console.error("MSG_ERR", err);
-});
+      console.error("MSG_ERR", err);
+    });
 
     sendForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = msgInput.value.trim();
       if (!text) return;
-      if (!text) return;
 
-    try {
-      await addDoc(messagesRef, {
-        text,
-        sender: getDisplayName(),
-        senderId: deviceId,
-        createdAt: serverTimestamp()
-      });
-      msgInput.value = "";
-    } catch (err) {
-      console.error("SEND_ERR", err);
-      alert("خطا در ارسال پیام: " + (err?.message || err));
-      msgInput.value = text;
-    }
+      try {
+        await addDoc(messagesRef, {
+          text,
+          sender: getDisplayName(),
+          senderId: deviceId,
+          createdAt: serverTimestamp()
+        });
+        msgInput.value = "";
+      } catch (err) {
+        console.error("SEND_ERR", err);
+        alert("خطا در ارسال پیام: " + (err?.message || err));
+        msgInput.value = text;
+      }
+
       upsertMemberPresence(true).catch(() => {});
     });
 
@@ -504,11 +505,11 @@
     }
   </script>
   <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-</script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
