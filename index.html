@@ -467,20 +467,29 @@
       });
       messagesEl.appendChild(frag);
       messagesEl.scrollTop = messagesEl.scrollHeight;
-    });
+    }, (err) => {
+  console.error("MSG_ERR", err);
+});
 
     sendForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = msgInput.value.trim();
       if (!text) return;
-      msgInput.value = "";
+      if (!text) return;
 
+    try {
       await addDoc(messagesRef, {
         text,
         sender: getDisplayName(),
         senderId: deviceId,
         createdAt: serverTimestamp()
       });
+      msgInput.value = "";
+    } catch (err) {
+      console.error("SEND_ERR", err);
+      alert("خطا در ارسال پیام: " + (err?.message || err));
+      msgInput.value = text;
+    }
       upsertMemberPresence(true).catch(() => {});
     });
 
